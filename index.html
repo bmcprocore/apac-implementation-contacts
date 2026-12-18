@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Who to contact during your Procore implementation</title>
+<meta name="claude:search" content="A guided contact finder for customers who are partway through a Procore implementation in Asia-Pacific. The viewer picks the situation they are in, such as an error, a meeting change or a contract question, and the page shows which Procore team to contact, how to reach them and what to include. It uses Procore branding with a sand background and orange accents, and looks like a clean help-centre page with a ruled list of situations beside a contact card. Also known as a support routing guide or who-to-contact page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=DM+Mono:wght@400&display=swap">
+<style>
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Procore design system tokens (BMC APAC) */
+  --font: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --page: #FBF8F4;          /* sand-50 */
+  --card: #FFFFFF;
+  --fg: #000000;
+  --muted: #4A525E;         /* gray-600 */
+  --border: #E1E4E8;        /* gray-200 */
+  --border-strong: #C7CCD3; /* gray-300 */
+  --hover: #EEF0F3;         /* gray-100 */
+  --accent: #FF5200;        /* Procore Orange */
+  --accent-text: #C84100;   /* Procore Orange pressed, for small text */
+  --tint: #FFE9DD;          /* orange tint */
+  --warn: #E5A100;
+  --warn-bg: #FFF6DC;
+  --warn-ink: #5C4300;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #1A202C;        /* Procore ink */
+    --card: #1F242E;        /* gray-800 */
+    --fg: #FFFFFF;
+    --muted: #C7CCD3;
+    --border: #2F3540;
+    --border-strong: #4A525E;
+    --hover: #2F3540;
+    --accent-text: #FF8A55;
+    --tint: #3A2620;
+    --warn-bg: #3A2F12;
+    --warn-ink: #F2D58A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #1A202C;
+  --card: #1F242E;
+  --fg: #FFFFFF;
+  --muted: #C7CCD3;
+  --border: #2F3540;
+  --border-strong: #4A525E;
+  --hover: #2F3540;
+  --accent-text: #FF8A55;
+  --tint: #3A2620;
+  --warn-bg: #3A2F12;
+  --warn-ink: #F2D58A;
+  color-scheme: dark;
+}
+
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+*, *::before, *::after { box-sizing: inherit; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--fg);
+  font: 400 16px/1.55 var(--font);
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+.wrap { max-width: 72rem; margin: 0 auto; padding: 0 24px 64px; }
+
+/* Wordmark: top-left, always */
+.top { padding: 24px 0 8px; }
+.wordmark { display: block; width: 132px; height: auto; color: var(--fg); }
+
+.draft {
+  border: 1px dashed var(--warn);
+  border-radius: 4px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--fg);
+  margin: 24px 0 0;
+}
+
+/* Hero: eyebrow, headline, subhead */
+.hero { padding: 48px 0 8px; }
+.eyebrow {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; font-weight: 500; letter-spacing: 0.06em;
+  color: var(--accent-text);
+  margin: 0 0 16px;
+}
+.hex { display: inline-flex; flex: none; }
+.hex svg { display: block; }
+.hero h1 {
+  font-size: clamp(32px, 4vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  margin: 0 0 20px;
+  max-width: 20ch;
+}
+.hero .sub { font-size: 18px; line-height: 1.5; color: var(--muted); max-width: 56ch; margin: 0; }
+
+.search { margin: 40px 0 24px; }
+.search label { display: block; font-weight: 500; margin-bottom: 8px; }
+.search input {
+  width: 100%;
+  max-width: 34rem;
+  font: inherit;
+  color: var(--fg);
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+.search input::placeholder { color: var(--muted); opacity: .8; }
+
+details.team { margin: 0 0 48px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+details.team summary { cursor: pointer; font-weight: 500; padding: 16px 0; }
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 16px;
+  padding: 4px 0 24px;
+}
+.team-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+.team-item strong { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 4px; }
+.team-item span.d { color: var(--muted); font-size: 14px; display: block; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+  gap: 48px;
+  align-items: start;
+}
+
+/* Situation list: ruled rows, flat */
+.groups > section { margin-bottom: 40px; }
+.groups > section > h2 {
+  display: flex; align-items: baseline; gap: 12px;
+  font-size: 20px; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em;
+  margin: 0 0 8px;
+}
+.groups > section > h2 .num { font-family: var(--font-mono); font-size: 13px; color: var(--accent-text); letter-spacing: 0; }
+.groups > section > ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.groups > section > ul > li { border-bottom: 1px solid var(--border); }
+
+.sit {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--fg);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 16px 12px;
+  cursor: pointer;
+  display: grid;
+  gap: 2px;
+}
+.sit:hover { background: var(--hover); }
+.sit[aria-current="true"] { background: var(--tint); }
+.sit .t { font-weight: 500; font-size: 16px; }
+.sit .ex { color: var(--muted); font-size: 14px; }
+.sit .who { font-size: 14px; color: var(--muted); margin-top: 4px; }
+.sit .who b { color: var(--fg); font-weight: 500; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Result card */
+.host { position: sticky; top: calc(24px + env(safe-area-inset-top, 0px)); }
+.result {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+}
+.result.empty { color: var(--muted); border-style: dashed; border-color: var(--border-strong); }
+.result.empty p { margin: 0; }
+.result h2 { font-size: 24px; line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 20px; }
+.contact {
+  display: flex; gap: 14px; align-items: center;
+  padding: 0 0 20px; margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.contact .name { font-size: 20px; font-weight: 500; line-height: 1.25; }
+.contact .via { color: var(--muted); font-size: 14px; }
+.result h3 { font-size: 14px; font-weight: 600; margin: 20px 0 4px; }
+.result p { margin: 0 0 8px; }
+.result a, .team-item a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+.result a:hover, .team-item a:hover { text-decoration-thickness: 2px; }
+.result ul.contact-list, .team-item ul.contact-list { list-style: none; margin: 0 0 8px; padding: 0; }
+.team-item ul.contact-list { font-size: 14px; margin-top: 12px; }
+.contact-list li { margin-bottom: 6px; }
+.team-item p.hours { font-size: 14px; color: var(--muted); margin: 0; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.result ul { margin: 0; padding-left: 20px; list-style: disc; }
+.result li { margin-bottom: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--border-strong); border-radius: 999px; padding: 2px 12px; font-size: 14px; }
+.tbc {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border: 1px solid var(--warn);
+  border-radius: 999px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.none { color: var(--muted); padding: 16px 0; }
+.fallback { margin: 8px 0 0; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); }
+
+[hidden] { display: none !important; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .host { display: none; }
+  li > .result { margin: 4px 0 16px; }
+  .wrap { padding: 0 20px 48px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sit { transition: background-color 120ms var(--ease); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <svg class="wordmark" role="img" aria-label="Procore" viewBox="0 0 2300 300" xmlns="http://www.w3.org/2000/svg">
+      <g fill="currentColor">
+        <path d="M220.5,173.6H68.6v97.6H0V0h220.5c35.3,0,60.1,24.8,60.1,60.1v53.5c0,35.2-24.8,60-60.1,60ZM68.6,50.7v72.1h124.8c10.5,0,17.4-7,17.4-17.4v-37.2c0-10.5-7-17.4-17.4-17.4h-124.8v-.1Z"/>
+        <path d="M543.5,172.8l56.2,98.4h-74l-55.8-97.6h-88v97.6h-68.6V0h220.5c35.3,0,60.1,24.8,60.1,60.1v53.5c0,31.8-20.5,55.4-50.4,59.3v-.1ZM381.9,50.7v72.1h124.8c10.5,0,17.4-7,17.4-17.4v-37.2c0-10.5-7-17.4-17.4-17.4h-124.8v-.1Z"/>
+        <path d="M680.8,0h172c31.8,0,54.3,22.5,54.3,54.3v162.7c0,31.8-22.5,54.2-54.3,54.2h-172c-31.8,0-54.2-22.5-54.2-54.2V54.3c0-31.8,22.5-54.3,54.2-54.3ZM668.4,135.6l50,86h96.9l50-86-50-86h-96.9l-50,86Z"/>
+        <path d="M994,271.2c-31.8,0-54.2-22.5-54.2-54.2V54.3c0-31.8,22.5-54.3,54.2-54.3h172c31.8,0,54.3,22.5,54.3,54.3v53.9h-56.2l-33.7-58.5h-98.8l-50,86,50,86h98.8l33.7-58.5h56.2v53.9c0,31.8-22.5,54.2-54.3,54.2h-172v-.1Z"/>
+        <path d="M1307.3,0h172c31.8,0,54.3,22.5,54.3,54.3v162.7c0,31.8-22.5,54.2-54.3,54.2h-172c-31.8,0-54.2-22.5-54.2-54.2V54.3c0-31.8,22.5-54.3,54.2-54.3ZM1294.9,135.6l50,86h96.9l50-86-50-86h-96.9l-50,86Z"/>
+        <path d="M1796.5,172.8l56.2,98.4h-74l-55.8-97.6h-88v97.6h-68.6V0h220.5c35.3,0,60.1,24.8,60.1,60.1v53.5c0,31.8-20.5,55.4-50.4,59.3v-.1ZM1634.9,50.7v72.1h124.8c10.5,0,17.4-7,17.4-17.4v-37.2c0-10.5-7-17.4-17.4-17.4h-124.8v-.1Z"/>
+        <path d="M1948.1,160.8v59.7h212v50.8h-280.5V0h280.5v50.8h-212v59.3h148v50.8h-148v-.1Z"/>
+      </g>
+      <polygon fill="#FF5200" points="1107.2 89.9 1133.9 135.6 1107.2 181.3 1054.5 181.3 1027.7 135.6 1054.5 89.9 1107.2 89.9"/>
+    </svg>
+  </div>
+
+  <header class="hero">
+    <p class="eyebrow"><span class="hex" aria-hidden="true"><svg width="20" height="17" viewBox="0 0 80 68"><polygon fill="#FF5200" points="59.5 6 79.4 40 59.5 74 19.7 74 -0.2 40 19.7 6" transform="translate(0 -6)"/></svg></span>Procore Implementation · APAC Region</p>
+    <h1>Who to contact during your implementation</h1>
+    <p class="sub">Choose what’s happening and we’ll show you who to contact, how to reach them and what to include. This guide is for customers in the APAC region who are currently being implemented on Procore.</p>
+  </header>
+
+  <div class="search">
+    <label for="q">What do you need help with?</label>
+    <input id="q" type="search" placeholder="Try “error”, “meeting” or “invoice”" autocomplete="off">
+  </div>
+
+  <details class="team">
+    <summary>Your Procore team and what each person does</summary>
+    <div class="team-grid" id="team"></div>
+  </details>
+
+  <div class="layout">
+    <div class="groups" id="groups"></div>
+    <aside class="host" id="host" aria-live="polite"></aside>
+  </div>
+
+  <p class="fallback">Can’t see your situation? Contact your Project Manager. They’ll make sure it reaches the right person.</p>
+</div>
+
+<script>
+/* ============================================================
+   CONTENT: edit this section to update the page.
+   tbc: true  = detail not yet verified; shows a "To confirm" tag.
+   ============================================================ */
+var ROLES = {
+  spc: {
+    name: "Strategic Product Consultant",
+    does: "Your product expert for the Procore tools in your package. They run consultation workshops on how Procore should be set up for your business, recommend and build the configuration, and train your team in those tools (as per scope in your Professional Services package). Your Project Manager arranges your sessions with them.",
+    reach: "Your Project Manager arranges your sessions with them.",
+    tbc: false
+  },
+  im: {
+    name: "Project Manager",
+    does: "Leads your rollout: plans the schedule, runs training, configures Procore with you and is your first contact throughout implementation.",
+    reach: "Email them directly or raise it at your regular check-in.",
+    tbc: false
+  },
+  support: {
+    name: "Procore Support",
+    does: "Fixes technical problems: errors, bugs, login and access issues, and anything that stops Procore working as expected.",
+    reach: "Use live chat, email or call Technical Support.",
+    contact: {
+      items: [
+        [{ b: "Live chat:" }, " in your Procore account, select the “?” icon."],
+        [{ b: "Email:" }, " ", { text: "support@procore.com", href: "mailto:support@procore.com", sr: " (opens your email app)" }],
+        [{ b: "Call Technical Support:" }, " Australia ", { text: "+61 1800 431 456", href: "tel:+611800431456", sr: " (call Technical Support, Australia)" }, " · New Zealand ", { text: "+64 0800 005 210", href: "tel:+640800005210", sr: " (call Technical Support, New Zealand)" }]
+      ],
+      hours: "Phone hours: Monday to Friday, 24 hours. Saturday, 12 AM to 2 PM. Sunday, 12 AM to 11 AM. Weekend times are AEST (UTC+10)."
+    },
+    tbc: false
+  },
+  api: {
+    name: "API Support",
+    does: "Procore’s dedicated developer support team for the Procore API. They help with technical and non-technical questions about API usage and app development.",
+    reach: "Email apisupport@procore.com.",
+    contact: {
+      items: [
+        [{ b: "Email:" }, " ", { text: "apisupport@procore.com", href: "mailto:apisupport@procore.com", sr: " (opens your email app)" }],
+        [{ b: "Developer Support Portal:" }, " ", { text: "developers.procore.com/support", href: "https://developers.procore.com/support", sr: " (opens in a new tab)" }]
+      ],
+      hours: "Hours: Monday to Friday, 8 AM to 5 PM Pacific Time."
+    },
+    tbc: false
+  },
+  feedback: {
+    name: "Procore Feedback Portal",
+    noTeamBox: true,
+    does: "",
+    reach: "Log in to the Procore Feedback Portal.",
+    contact: {
+      items: [
+        ["Log in to the ", { text: "Procore Feedback Portal", href: "https://feedback.procore.com/", sr: " (opens in a new tab)" }, "."],
+        ["Search for your idea first and vote on it if it’s already there, or submit a new one."]
+      ]
+    },
+    tbc: false
+  },
+  cs: {
+    name: "Customer Success Engineer",
+    does: "Your long-term partner for getting the most from Procore. When implementation closes, they take over from your Project Manager and support your team with ongoing guidance, adoption and best practice, so Procore keeps delivering value as your business grows.",
+    reach: "Use the details in your introduction email.",
+    tbc: false
+  },
+  ae: {
+    name: "Account Manager",
+    does: "Handles contracts, renewals, new products and users, quotes and invoices.",
+    reach: "Email them directly.",
+    tbc: false
+  },
+  custom: {
+    name: "Custom Solutions",
+    does: "Customises default PDF forms, such as the Financials and Correspondence exports, to match your own template. Available if your Professional Services package includes Custom Solutions hours, and all requests go through your Project Manager.",
+    reach: "Requests go through your Project Manager during implementation, so scope and hours stay tracked.",
+    tbc: false
+  }
+};
+
+var GROUPS = [
+  "Implementation process",
+  "Procore setup and issues",
+  "Contracts and commercial"
+];
+
+var SITUATIONS = [
+  { id: "timeline", group: 0,
+    title: "I need to make changes to upcoming Implementation meetings",
+    ex: "Rescheduling a session, changing who attends, cancelling a meeting",
+    primary: "im",
+    also: ["spc"],
+    why: "They own the implementation plan and can see how a change affects it.",
+    include: ["Which meeting and what needs to change", "Any fixed dates on your side"],
+    next: "" },
+  { id: "training", group: 0,
+    title: "Request additional Implementation meetings",
+    ex: "A refresher, a session for new team members, a missed meeting",
+    primary: "im",
+    also: ["spc"],
+    why: "Your Project Manager plans and schedules your implementation meetings.",
+    include: ["What you’d like to cover and in which tools", "Who needs to attend", "Your preferred dates"],
+    next: "Additional meetings may depend on what’s included in your services package. They’ll confirm." },
+  { id: "hours", group: 0,
+    title: "I have questions about my Professional Services Package or Hours",
+    ex: "What’s included, how many hours remain, extending your package",
+    primary: "im",
+    also: ["ae"],
+    why: "They track the progress of your Professional Services package or custom Scope of Work.",
+    include: ["What you’d like to know, and if your question relates to any specific milestone or deliverable"],
+    next: "If you think you’ll need more time or hours, raise it early so there’s time to work through options." },
+  { id: "unhappy", group: 0,
+    title: "I want to provide feedback about the Implementation process",
+    ex: "What’s going well, what isn’t, or ideas to improve it",
+    primary: "im",
+    also: ["ae"],
+    why: "They want to hear how the implementation is going for you so they can act on it.",
+    include: ["What’s working well and what isn’t", "Anything you’d like done differently"],
+    next: "If you’d rather raise it with someone else, contact your Account Manager." },
+  { id: "committee-change", group: 0,
+    title: "I need to notify someone of changes within our Procore Committee",
+    ex: "A new team member, someone leaving, a change of project lead",
+    primary: "im",
+    also: ["spc"],
+    why: "They keep your implementation team and meeting invitations up to date.",
+    include: ["Who is joining, leaving or changing role", "Their email and which part of the implementation they’re involved in", "When the change takes effect"],
+    next: "" },
+  { id: "adoption", group: 0,
+    title: "I’m worried my team isn’t using Procore",
+    ex: "Low Procore usage, resistance to change",
+    primary: "im",
+    also: ["cs"],
+    why: "They have access to Procore usage data and can analyse that data and your Procore account. Changes to the Implementation meetings and training can be made accordingly (within scope).",
+    include: ["Which teams or tools aren’t being used", "What’s getting in the way, if you know"],
+    next: "Your Customer Success Engineer can help with longer-term adoption once implementation closes." },
+  { id: "after-go-live", group: 0,
+    title: "I want to plan what happens after go-live",
+    ex: "Support after implementation, adoption goals, next rollout stage",
+    primary: "cs",
+    reach: "Email them directly.",
+    also: ["im"],
+    why: "They take over from your Project Manager when implementation closes and help you plan beyond it.",
+    include: ["Your goals for the next six to twelve months", "Teams or projects you plan to roll out to"],
+    next: "" },
+  { id: "contact-support", group: 1,
+    title: "I’m not sure whether to contact Procore Support or my Project Manager",
+    ex: "Not sure who handles your problem",
+    primary: "support",
+    why: "Contact Procore Support when something in Procore isn’t working as it should, such as errors, bugs, access or login problems, and integration or sync faults. For questions about how your Procore is set up, meetings, training, scope or hours, contact your Project Manager.",
+    include: ["Which tool and project", "What you expected and what happened instead", "A screenshot or the exact error message", "When it started, and any earlier case number"],
+    next: "Log a new case for each new issue, even if it’s related to an earlier one, and keep your Project Manager copied in." },
+  { id: "setup-question", group: 1,
+    title: "I have a question about setting up a tool",
+    ex: "Permissions, workflows, templates, settings",
+    primary: "im",
+    also: ["spc"],
+    why: "They designed your setup with you and know the decisions already made.",
+    include: ["The tool and project you’re working in", "What you’re trying to achieve", "A screenshot, if it helps"],
+    next: "If it turns out to be a fault rather than a setup question, they’ll point you to Procore Support." },
+  { id: "error", group: 1,
+    title: "Something is broken or showing an error",
+    ex: "Error messages, features not behaving as expected",
+    primary: "support",
+    also: ["im", "spc"],
+    why: "Support investigates technical faults and can escalate to Procore’s product teams.",
+    include: ["The tool, project and what you were doing", "The exact error message or a screenshot", "When it started and who is affected"],
+    next: "Keep your Project Manager copied in so your project isn’t held up while it’s investigated." },
+  { id: "no-response", group: 1,
+    title: "I haven’t had a response from Procore Support",
+    ex: "A message or support case has been waiting too long",
+    primary: "im",
+    also: ["spc", "cs"],
+    why: "They can chase it internally and make sure it’s picked up.",
+    include: ["Who you contacted and when", "Your support case number, if there is one"],
+    next: "If you still haven’t heard back, contact your Customer Success Engineer." },
+  { id: "conflicting", group: 1,
+    title: "I’ve been given conflicting answers",
+    ex: "Different Procore teams are telling me different things",
+    primary: "im",
+    also: ["spc"],
+    why: "They can reconcile what you were told and make sure Support has the full picture of your setup.",
+    include: ["What you were told, and by whom", "What you’re trying to do"],
+    next: "" },
+  { id: "login", group: 1,
+    title: "I can’t log in or a user is locked out",
+    ex: "Passwords, locked accounts, missing invitations",
+    primary: "support",
+    why: "Support can check the account and fix access problems.",
+    include: ["The user’s name and email", "The error shown, if any", "Whether it’s one person or several"],
+    next: "If a user needs different permissions rather than a fix, contact your Project Manager." },
+  { id: "data-load", group: 1,
+    title: "I need to load or migrate data",
+    ex: "Directory, cost codes, project data",
+    primary: "im",
+    why: "They’ll check the data against your setup before it’s loaded.",
+    include: ["Your completed data template, if you have one", "Where the data currently lives", "Your target go-live date"],
+    next: "" },
+  { id: "integration-setup", group: 1,
+    title: "I want to connect Procore to another system",
+    ex: "An App Marketplace integration, your ERP, or a custom connection",
+    primary: "im",
+    also: ["ae"],
+    why: "They’ll check what’s in scope for your current Professional Services package and come back with next steps.",
+    include: ["The system you want to connect", "Whether you have a particular route in mind: an App Marketplace integration, an ERP integration through a partner, or a custom connection", "What data should flow, and in which direction", "Who looks after that system on your side"],
+    next: "" },
+  { id: "custom-report", group: 1,
+    title: "I have questions about Analytics reports and dashboards",
+    ex: "Setting up dashboards, changing a report, or what Analytics can show",
+    primary: "im",
+    why: "If Procore Analytics is included in your contract and you have Analytics hours available in your Professional Services package, your Project Manager coordinates the work with a Business Intelligence Developer.",
+    include: ["What you want to report on", "Whether that information is already captured in Procore", "Any mockups or samples"] },
+  { id: "custom-form", group: 1,
+    title: "I want to customise a default PDF export template",
+    ex: "Adjust the Financials or Correspondence PDF exports to match our template",
+    primary: "custom",
+    via: "im",
+    reach: "Email your Project Manager directly or raise it at your regular check-in.",
+    why: "Custom Solutions can only build your PDF forms if your Professional Services package includes Custom Solutions hours. All requests go through your Project Manager, who raises them with Custom Solutions, so please don’t contact Custom Solutions directly. All work, including emails and meetings, uses those hours, so ask your Project Manager for a time estimate.",
+    note: ["To see which Procore tools Custom Solutions supports, use this ", { text: "LINK", href: "https://en-au.support.procore.com/products/online/custom-solutions/forms/get-started-with-custom-forms", sr: " to the supported tools page (opens in a new tab)" }, ". To learn how the process works, use this ", { text: "LINK", href: "https://en-au.support.procore.com/products/online/custom-solutions/request-services-from-custom-solutions", sr: " to the request process page (opens in a new tab)" }, "."],
+    include: [["Your completed markup document as per the instructions here: ", { text: "LINK", href: "https://en-au.support.procore.com/products/online/custom-solutions/request-services-from-custom-solutions", sr: " to the markup instructions page (opens in a new tab)" }], "What the export is for and how you want it to look", "Any custom fields you want included", "Confirmation that your company’s Procore Administrator is making the request"] },
+  { id: "integration-fault", group: 1,
+    title: "An integration or data sync isn’t working",
+    ex: "Accounting or ERP sync errors, an App Marketplace app not syncing, data missing or overwritten",
+    primary: "support",
+    also: ["im"],
+    why: "Procore Support is your main contact for integration and sync problems and can check the Procore side of the connection. If your integration is provided by someone else, start with their support instead:",
+    whyList: [
+      [{ b: "ERP integration through a partner:" }, " contact that partner."],
+      [{ b: "App Marketplace integration:" }, " use the support option listed on its ", { text: "App Marketplace", href: "https://marketplace.procore.com/", sr: " (opens in a new tab)" }, " listing."]
+    ],
+    include: ["Which systems or app are connected", "How it’s provided: built by Procore, through an ERP partner, or from the App Marketplace", "What should have synced and what happened instead", "When it last worked"],
+    next: "Copy in your Project Manager so they can check it against how the integration was set up." },
+  { id: "api-support", group: 1,
+    title: "I have a question or problem using the Procore API",
+    ex: "Access or authentication errors, rate limits, webhooks, or connecting an AI or other tool",
+    primary: "api",
+    why: "Procore has a dedicated team for the API. They can help with technical and non-technical questions about API usage and escalate to Procore’s engineering team where needed.",
+    include: ["What you’re trying to do, and which app or tool is calling the API", "The HTTP method and full URL of the request that failed", "The request headers (with secrets and tokens removed) and the request body", "The response status code and response body, and roughly when the error happened", "Whether it’s a sandbox or live environment"],
+    next: "Keep your Project Manager informed if the API work relates to your implementation." },
+  { id: "platform-feedback", group: 1,
+    title: "I want to share feedback or ideas about the Procore platform",
+    ex: "A new feature, an improvement to a tool, or voting on an existing idea",
+    primary: "feedback",
+    why: "Procore reviews customer ideas when planning future product updates. You can vote on existing ideas or submit a new one. Every suggestion is read and considered, and weighed alongside market opportunities, product priorities and customer research. If you’ve found a bug rather than an idea, contact Procore Support instead.",
+    includeLabel: "Include in your post",
+    include: ["One idea per post", "Examples or attachments, such as screenshots", "What you’re trying to achieve, and where the tool falls short today"] },
+  { id: "commercial", group: 2,
+    title: "I have a question about my contract or invoice",
+    ex: "Renewal terms, billing, order forms",
+    primary: "ae",
+    why: "Commercial matters sit with your Account Manager.",
+    include: ["Your contract or invoice number", "What you’d like clarified or changed"],
+    next: "" },
+  { id: "add-products", group: 2,
+    title: "I want to add products or bring on more projects",
+    ex: "Another Procore product, or more project volume than your contract covers",
+    primary: "ae",
+    also: ["im"],
+    why: "Your contract is based on the value of the projects you run through Procore, so adding products or bringing on more than originally agreed is handled by your Account Manager. Your Project Manager can advise how it affects your rollout.",
+    include: ["What you’d like to add: a product, or additional projects", "The projects you plan to bring on, with their approximate value and start dates", "When you’d like to begin"],
+    next: "" }
+];
+
+/* ============================================================
+   PAGE LOGIC
+   ============================================================ */
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function tbcTag() { return el("span", "tbc", "To confirm"); }
+function hex(w) {
+  var s = el("span", "hex");
+  s.setAttribute("aria-hidden", "true");
+  s.innerHTML = '<svg width="' + w + '" height="' + Math.round(w * 0.85) + '" viewBox="0 0 80 68"><polygon fill="#FF5200" points="59.5 6 79.4 40 59.5 74 19.7 74 -0.2 40 19.7 6" transform="translate(0 -6)"/></svg>';
+  return s;
+}
+
+var groupsEl = document.getElementById("groups");
+var hostEl = document.getElementById("host");
+var qEl = document.getElementById("q");
+var teamEl = document.getElementById("team");
+var mq = window.matchMedia("(max-width: 860px)");
+var currentId = null;
+var buttons = {};
+var resultEl = el("div", "result empty");
+
+/* team strip */
+Object.keys(ROLES).forEach(function (k) {
+  var r = ROLES[k];
+  if (r.noTeamBox) return;
+  var item = el("div", "team-item");
+  var strong = el("strong");
+  strong.appendChild(hex(14));
+  strong.appendChild(document.createTextNode(r.name));
+  item.appendChild(strong);
+  item.appendChild(el("span", "d", r.does));
+  if (r.contact) renderContact(item, r.contact);
+  teamEl.appendChild(item);
+});
+
+/* situation list */
+var sectionEls = [];
+GROUPS.forEach(function (g, gi) {
+  var sec = el("section");
+  var h = el("h2");
+  h.appendChild(el("span", "num", ("0" + (gi + 1)).slice(-2)));
+  h.appendChild(document.createTextNode(g));
+  sec.appendChild(h);
+  var ul = el("ul");
+  SITUATIONS.filter(function (s) { return s.group === gi; }).forEach(function (s) {
+    var li = el("li");
+    li.dataset.id = s.id;
+    var b = el("button", "sit");
+    b.type = "button";
+    b.appendChild(el("span", "t", s.title));
+    b.appendChild(el("span", "ex", s.ex));
+    var who = el("span", "who");
+    who.appendChild(document.createTextNode("Contact: "));
+    who.appendChild(el("b", null, ROLES[s.primary].name));
+    b.appendChild(who);
+    b.addEventListener("click", function () {
+      if (location.hash === "#" + s.id) { select(s.id, true); }
+      else { location.hash = s.id; }
+    });
+    li.appendChild(b);
+    ul.appendChild(li);
+    buttons[s.id] = { li: li, btn: b, hay: (s.title + " " + s.ex + " " + ROLES[s.primary].name).toLowerCase() };
+  });
+  sec.appendChild(ul);
+  groupsEl.appendChild(sec);
+  sectionEls.push(sec);
+});
+var noMatch = el("p", "none", "No matches. Contact your Project Manager and they’ll route it for you.");
+noMatch.hidden = true;
+groupsEl.appendChild(noMatch);
+
+function section(title) { return el("h3", null, title); }
+
+/* Appends text and links to a parent. Segments are strings or {text, href, sr}. */
+function appendSegs(parent, segs) {
+  segs.forEach(function (seg) {
+    if (typeof seg === "string") { parent.appendChild(document.createTextNode(seg)); return; }
+    if (seg.b) { parent.appendChild(el("b", null, seg.b)); return; }
+    var a = el("a", null, seg.text);
+    a.href = seg.href;
+    if (/^https?:/.test(seg.href)) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+    a.appendChild(el("span", "sr", seg.sr));
+    parent.appendChild(a);
+  });
+}
+
+/* Contact methods list (chat, email, phone) with hours. */
+function renderContact(parent, c) {
+  var ul = el("ul", "contact-list");
+  c.items.forEach(function (segs) { var li = el("li"); appendSegs(li, segs); ul.appendChild(li); });
+  parent.appendChild(ul);
+  if (c.hours) parent.appendChild(el("p", "hours", c.hours));
+}
+
+function buildResult(s) {
+  var role = ROLES[s.primary];
+  var wrap = el("div", "result");
+  wrap.appendChild(el("h2", null, s.title));
+
+  var c = el("div", "contact");
+  c.appendChild(hex(28));
+  var cbody = el("div");
+  cbody.appendChild(el("div", "name", role.name));
+  if (s.via) cbody.appendChild(el("div", "via", "All requests go through your " + ROLES[s.via].name + ", who raises them with " + role.name));
+  c.appendChild(cbody);
+  wrap.appendChild(c);
+
+  wrap.appendChild(el("p", null, s.why));
+  if (s.whyList) {
+    var wl = el("ul");
+    s.whyList.forEach(function (segs) { var li = el("li"); appendSegs(li, segs); wl.appendChild(li); });
+    wrap.appendChild(wl);
+  }
+  if (s.note) { var noteP = el("p"); appendSegs(noteP, s.note); wrap.appendChild(noteP); }
+
+  wrap.appendChild(section("How to reach them"));
+  if (!s.reach && !s.via && role.contact) { renderContact(wrap, role.contact); }
+  else { wrap.appendChild(el("p", null, s.reach || (s.via ? ROLES[s.via].reach : role.reach))); }
+  var tbcSource = s.via ? ROLES[s.via] : role;
+  if (tbcSource.tbc || (s.via && role.tbc)) { var p2 = el("p"); p2.appendChild(tbcTag()); wrap.appendChild(p2); }
+
+  if (s.include && s.include.length) {
+    wrap.appendChild(section(s.includeLabel || "Include in your message"));
+    var ul = el("ul");
+    s.include.forEach(function (t) {
+      var li = el("li");
+      if (typeof t === "string") { li.textContent = t; } else { appendSegs(li, t); }
+      ul.appendChild(li);
+    });
+    wrap.appendChild(ul);
+  }
+  if (s.also && s.also.length) {
+    wrap.appendChild(section("Keep these people in the loop"));
+    var chips = el("div", "chips");
+    s.also.forEach(function (k) { chips.appendChild(el("span", "chip", ROLES[k].name)); });
+    wrap.appendChild(chips);
+  }
+  if (s.next) {
+    wrap.appendChild(section("If it isn’t resolved"));
+    wrap.appendChild(el("p", null, s.next));
+    if (s.nextTbc) { var p3 = el("p"); p3.appendChild(tbcTag()); wrap.appendChild(p3); }
+  }
+  if (s.tbc) {
+    var p4 = el("p"); p4.appendChild(tbcTag());
+    p4.appendChild(document.createTextNode(" Routing for this situation needs to be validated."));
+    wrap.appendChild(p4);
+  }
+  return wrap;
+}
+
+function emptyResult() {
+  var w = el("div", "result empty");
+  w.appendChild(el("p", null, "Choose a situation to see who to contact, how to reach them and what to include."));
+  return w;
+}
+
+function place() {
+  if (resultEl.parentNode) resultEl.parentNode.removeChild(resultEl);
+  if (mq.matches) {
+    if (currentId && buttons[currentId]) buttons[currentId].li.appendChild(resultEl);
+  } else {
+    hostEl.appendChild(resultEl);
+  }
+}
+
+function select(id, scroll) {
+  var s = SITUATIONS.filter(function (x) { return x.id === id; })[0];
+  Object.keys(buttons).forEach(function (k) { buttons[k].btn.removeAttribute("aria-current"); });
+  if (!s) { currentId = null; var e = emptyResult(); resultEl.replaceWith(e); resultEl = e; place(); return; }
+  currentId = id;
+  buttons[id].btn.setAttribute("aria-current", "true");
+  var fresh = buildResult(s);
+  resultEl.replaceWith(fresh);
+  resultEl = fresh;
+  place();
+  if (scroll && mq.matches) {
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    resultEl.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+  }
+}
+
+function applyFilter() {
+  var q = qEl.value.trim().toLowerCase();
+  var any = false;
+  sectionEls.forEach(function (sec) {
+    var vis = 0;
+    Array.prototype.forEach.call(sec.querySelectorAll("li"), function (li) {
+      var hit = !q || buttons[li.dataset.id].hay.indexOf(q) !== -1;
+      li.hidden = !hit;
+      if (hit) vis++;
+    });
+    sec.hidden = vis === 0;
+    if (vis) any = true;
+  });
+  noMatch.hidden = any;
+}
+qEl.addEventListener("input", applyFilter);
+
+function fromHash() {
+  var id = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+  select(id, true);
+}
+window.addEventListener("hashchange", fromHash);
+mq.addEventListener ? mq.addEventListener("change", place) : mq.addListener(place);
+
+resultEl = emptyResult();
+place();
+if (location.hash) fromHash();
+</script>
+</body>
+</html>
